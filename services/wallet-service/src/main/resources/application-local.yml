@@ -1,0 +1,16 @@
+# Local development profile — targets the docker-compose infra and a locally-run auth-service.
+spring:
+  data:
+    mongodb:
+      uri: mongodb://localhost:27017/wallet_db
+  kafka:
+    bootstrap-servers: localhost:29092
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          jwk-set-uri: http://localhost:9000/oauth2/jwks
+
+logging:
+  level:
+    com.securebank.wallet: DEBUG
