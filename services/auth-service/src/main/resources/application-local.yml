@@ -1,0 +1,22 @@
+# Local development profile — points at the docker-compose infra (external listeners).
+# Run with: ./mvnw spring-boot:run -pl services/auth-service -Dspring-boot.run.profiles=local
+spring:
+  data:
+    mongodb:
+      uri: mongodb://localhost:27017/auth_db
+  kafka:
+    bootstrap-servers: localhost:29092
+
+securebank:
+  auth:
+    issuer: http://localhost:9000
+    # DEV ONLY master key (base64 of 32 bytes) so the service starts without extra setup.
+    # Decodes to "0123456789abcdef0123456789abcdef". Override via AUTH_MASTER_KEY in any real environment.
+    master-key: ${AUTH_MASTER_KEY:MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=}
+    cors-allowed-origins:
+      - http://localhost:5173
+      - http://127.0.0.1:5173
+
+logging:
+  level:
+    com.securebank.auth: DEBUG
