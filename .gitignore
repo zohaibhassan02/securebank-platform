@@ -1,0 +1,50 @@
+# ---- Java / Maven ----
+target/
+build/
+*.class
+*.jar
+!**/.mvn/wrapper/maven-wrapper.jar
+*.war
+*.ear
+*.log
+hs_err_pid*
+replay_pid*
+.mvn/timing.properties
+.mvn/wrapper/maven-wrapper.properties.tmp
+
+# ---- Node / JS / TS ----
+node_modules/
+dist/
+build/
+coverage/
+.npm
+.pnpm-debug.log*
+*.tsbuildinfo
+.eslintcache
+.vite/
+
+# ---- Env / secrets ----
+.env
+.env.*
+!.env.example
+
+# ---- IDE / editor ----
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+!.vscode/extensions.json
+*.swp
+*.swo
+.project
+.classpath
+.settings/
+.factorypath
+
+# ---- OS cruft ----
+.DS_Store
+Thumbs.db
+
+# ---- Docker / local infra ----
+*.local.yml
