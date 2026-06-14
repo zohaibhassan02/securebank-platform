@@ -63,12 +63,17 @@ export class NotificationConsumer {
     const admin = this.kafka.admin();
     await admin.connect();
     try {
+      // createTopics is a no-op when a topic already exists, so the owning service's definition wins.
+      // The input topics must be declared with the SAME partition count their owners use (3); declaring
+      // them with a different count would let a concurrent-boot rebalance assign newly-discovered
+      // partitions at the latest offset and skip in-flight messages. We own only the DLQ.
       await admin.createTopics({
         waitForLeaders: true,
-        topics: [this.config.authTopic, this.config.transactionTopic, this.config.dlqTopic].map((topic) => ({
-          topic,
-          numPartitions: 1,
-        })),
+        topics: [
+          { topic: this.config.authTopic, numPartitions: 3 },
+          { topic: this.config.transactionTopic, numPartitions: 3 },
+          { topic: this.config.dlqTopic, numPartitions: 1 },
+        ],
       });
     } finally {
       await admin.disconnect();
