@@ -49,6 +49,8 @@ public class AuthorizationServerConfig {
                         .errorResponseHandler(new RefreshTokenReuseAwareErrorHandler()));
 
         http
+                // Allow the SPA to call token/userinfo/jwks/discovery cross-origin (allowlist from CorsConfig).
+                .cors(Customizer.withDefaults())
                 // Redirect browsers hitting /oauth2/authorize without a session to the login page.
                 .exceptionHandling(exceptions -> exceptions
                         .defaultAuthenticationEntryPointFor(
