@@ -1,0 +1,24 @@
+# Local development profile — targets the docker-compose Redis and locally-run services.
+spring:
+  data:
+    redis:
+      host: localhost
+      port: 6379
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          jwk-set-uri: http://localhost:9000/oauth2/jwks
+  cloud:
+    gateway:
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowed-origins:
+              - http://localhost:5173
+              - http://127.0.0.1:5173
+
+logging:
+  level:
+    com.securebank.gateway: DEBUG
+    org.springframework.cloud.gateway: DEBUG
