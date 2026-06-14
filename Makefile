@@ -5,7 +5,7 @@
 MVNW := ./mvnw
 RUN_PROFILE := -Dspring-boot.run.profiles=local
 
-.PHONY: help infra-up infra-down infra-logs run-auth run-gateway run-wallet run-transaction run-notification test test-notification
+.PHONY: help infra-up infra-down infra-logs run-auth run-gateway run-wallet run-transaction run-notification run-frontend test test-notification test-frontend register-spa-client
 
 help: ## List available targets
 	@grep -E '^[a-zA-Z0-9_-]+:.*?## .*$$' $(MAKEFILE_LIST) | \
@@ -35,8 +35,17 @@ run-transaction: ## Run transaction-service (http://localhost:9200)
 run-notification: ## Run notification-service (Node; health on :3000)
 	cd services/notification-service && npm install && npm run build && npm start
 
+run-frontend: ## Run the React SPA dev server (http://localhost:5173)
+	cd frontend && npm install && npm run dev
+
+register-spa-client: ## Register the SPA OAuth2 client via the auth-service admin endpoint
+	./scripts/register-spa-client.sh
+
 test-notification: ## Run notification-service tests (Node)
 	cd services/notification-service && npm install && npm test
+
+test-frontend: ## Run the React SPA tests (Vitest)
+	cd frontend && npm install && npm test
 
 test: ## Run all module tests (Java services + Node notification-service)
 	$(MVNW) -f services/auth-service/pom.xml test

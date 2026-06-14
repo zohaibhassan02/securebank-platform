@@ -44,7 +44,17 @@ docker compose down        # stop containers, keep data volumes
 docker compose down -v     # also wipe the MongoDB / Kafka / Redis volumes
 ```
 
-> All services are implemented: `auth-service` (OAuth2/OIDC server), `gateway-service` (reactive API gateway), `wallet-service` (resource server over `auth.events` / `wallet.events`), `transaction-service` (peer-to-peer transfers as an event-driven saga over `transaction.events`), and `notification-service` (Node.js + TypeScript Kafka consumer that turns auth/transaction events into notifications, with a `notification.dlq` dead-letter topic). See [`ARCHITECTURE.md`](./ARCHITECTURE.md) for conventions.
+> All services are implemented: `auth-service` (OAuth2/OIDC server), `gateway-service` (reactive API gateway), `wallet-service` (resource server over `auth.events` / `wallet.events`), `transaction-service` (peer-to-peer transfers as an event-driven saga over `transaction.events`), and `notification-service` (Node.js + TypeScript Kafka consumer that turns auth/transaction events into notifications, with a `notification.dlq` dead-letter topic). The `frontend/` React + TypeScript SPA demonstrates the OAuth2 Authorization Code + PKCE flow (OIDC directly against auth-service; wallet/transaction APIs through the gateway). See [`ARCHITECTURE.md`](./ARCHITECTURE.md) for conventions.
+
+### Running the frontend
+
+Bring up the infra and the Java services (auth on `:9000`, gateway on `:8080`, wallet, transaction — all with the `local` profile so the SPA OAuth2 client is seeded), then:
+
+```bash
+cd frontend && cp .env.local.example .env.local && npm install && npm run dev   # http://localhost:5173
+```
+
+The `local` profile seeds the `securebank-spa` public client (redirect URI `http://localhost:5173/callback`) plus demo users (`admin@securebank.local` / `demo@securebank.local`). To (re)register the client via the admin endpoint instead, run `make register-spa-client`.
 
 ## Trying the auth flow with curl
 

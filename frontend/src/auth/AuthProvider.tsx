@@ -1,0 +1,92 @@
+import { createContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import type { User, UserManager } from 'oidc-client-ts';
+import { userManager as defaultUserManager } from './userManager';
+import { setAuthTokenProvider, setUnauthorizedHandler } from '../api/client';
+
+export interface AuthContextValue {
+  user: User | null;
+  isAuthenticated: boolean;
+  isLoading: boolean;
+  accessToken: string | null;
+  login: () => Promise<void>;
+  logout: () => Promise<void>;
+}
+
+export const AuthContext = createContext<AuthContextValue | undefined>(undefined);
+
+interface AuthProviderProps {
+  children: ReactNode;
+  userManager?: UserManager;
+}
+
+/**
+ * Owns the OIDC user lifecycle: loads any stored session, reacts to renew/expiry events, and on a
+ * failed silent renew (or a 401 from the API) forces logout. Exposes the access token to the shared
+ * axios instance via {@link setAuthTokenProvider}.
+ */
+export function AuthProvider({ children, userManager = defaultUserManager }: AuthProviderProps) {
+  const [user, setUser] = useState<User | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const userRef = useRef<User | null>(null);
+  userRef.current = user;
+
+  useEffect(() => {
+    let active = true;
+    setAuthTokenProvider(() => userRef.current?.access_token ?? null);
+
+    const forceLogout = (): void => {
+      void userManager.removeUser().finally(() => {
+        if (active) {
+          setUser(null);
+        }
+      });
+    };
+    setUnauthorizedHandler(forceLogout);
+
+    userManager
+      .getUser()
+      .then((stored) => {
+        if (active) {
+          setUser(stored && !stored.expired ? stored : null);
+          setIsLoading(false);
+        }
+      })
+      .catch(() => {
+        if (active) {
+          setIsLoading(false);
+        }
+      });
+
+    const onLoaded = (loaded: User): void => setUser(loaded);
+    const onUnloaded = (): void => setUser(null);
+    userManager.events.addUserLoaded(onLoaded);
+    userManager.events.addUserUnloaded(onUnloaded);
+    userManager.events.addAccessTokenExpired(forceLogout);
+    userManager.events.addSilentRenewError(forceLogout);
+
+    return () => {
+      active = false;
+      userManager.events.removeUserLoaded(onLoaded);
+      userManager.events.removeUserUnloaded(onUnloaded);
+      userManager.events.removeAccessTokenExpired(forceLogout);
+      userManager.events.removeSilentRenewError(forceLogout);
+    };
+  }, [userManager]);
+
+  const value = useMemo<AuthContextValue>(
+    () => ({
+      user,
+      isAuthenticated: Boolean(user) && !user?.expired,
+      isLoading,
+      accessToken: user?.access_token ?? null,
+      login: () => userManager.signinRedirect(),
+      logout: async () => {
+        await userManager.removeUser();
+        setUser(null);
+      },
+    }),
+    [user, isLoading, userManager],
+  );
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+}
