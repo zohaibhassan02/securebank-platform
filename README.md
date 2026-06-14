@@ -44,7 +44,7 @@ docker compose down        # stop containers, keep data volumes
 docker compose down -v     # also wipe the MongoDB / Kafka / Redis volumes
 ```
 
-> `auth-service` (OAuth2/OIDC server), `gateway-service` (reactive API gateway), `wallet-service` (resource server over `auth.events` / `wallet.events`), and `transaction-service` (peer-to-peer transfers as an event-driven saga over `transaction.events`) are implemented. The `notification-service` module is still scaffolded — see [`ARCHITECTURE.md`](./ARCHITECTURE.md) for the build plan and conventions.
+> All services are implemented: `auth-service` (OAuth2/OIDC server), `gateway-service` (reactive API gateway), `wallet-service` (resource server over `auth.events` / `wallet.events`), `transaction-service` (peer-to-peer transfers as an event-driven saga over `transaction.events`), and `notification-service` (Node.js + TypeScript Kafka consumer that turns auth/transaction events into notifications, with a `notification.dlq` dead-letter topic). See [`ARCHITECTURE.md`](./ARCHITECTURE.md) for conventions.
 
 ## Trying the auth flow with curl
 

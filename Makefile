@@ -5,7 +5,7 @@
 MVNW := ./mvnw
 RUN_PROFILE := -Dspring-boot.run.profiles=local
 
-.PHONY: help infra-up infra-down infra-logs run-auth run-gateway run-wallet run-transaction test
+.PHONY: help infra-up infra-down infra-logs run-auth run-gateway run-wallet run-transaction run-notification test test-notification
 
 help: ## List available targets
 	@grep -E '^[a-zA-Z0-9_-]+:.*?## .*$$' $(MAKEFILE_LIST) | \
@@ -32,8 +32,15 @@ run-wallet: ## Run wallet-service (http://localhost:9100)
 run-transaction: ## Run transaction-service (http://localhost:9200)
 	$(MVNW) spring-boot:run -pl services/transaction-service $(RUN_PROFILE)
 
-test: ## Run all module tests
+run-notification: ## Run notification-service (Node; health on :3000)
+	cd services/notification-service && npm install && npm run build && npm start
+
+test-notification: ## Run notification-service tests (Node)
+	cd services/notification-service && npm install && npm test
+
+test: ## Run all module tests (Java services + Node notification-service)
 	$(MVNW) -f services/auth-service/pom.xml test
 	$(MVNW) -f services/gateway-service/pom.xml test
 	$(MVNW) -f services/wallet-service/pom.xml test
 	$(MVNW) -f services/transaction-service/pom.xml test
+	cd services/notification-service && npm install && npm test
