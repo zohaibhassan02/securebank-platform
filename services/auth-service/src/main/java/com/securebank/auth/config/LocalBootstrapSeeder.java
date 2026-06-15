@@ -34,6 +34,8 @@ public class LocalBootstrapSeeder {
 
     public static final String SPA_CLIENT_ID = "securebank-spa";
     public static final String SPA_REDIRECT_URI = "http://localhost:5173/callback";
+    // Where the IdP returns the browser after RP-initiated logout (OIDC end-session).
+    public static final String SPA_POST_LOGOUT_REDIRECT_URI = "http://localhost:5173/";
 
     @Bean
     public ApplicationRunner seedLocalData(UserRepository users,
@@ -54,6 +56,7 @@ public class LocalBootstrapSeeder {
                         Set.of("authorization_code", "refresh_token"),
                         Set.of("openid", "profile"),
                         Set.of(SPA_REDIRECT_URI),
+                        Set.of(SPA_POST_LOGOUT_REDIRECT_URI),
                         Duration.ofMinutes(15),
                         Duration.ofDays(7)));
                 log.info("Seeded SPA public client '{}' with redirect URI {}", SPA_CLIENT_ID, SPA_REDIRECT_URI);

@@ -1,7 +1,13 @@
+import axios from 'axios';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiClient } from './client';
 import { config } from '../config';
 import type { PagedTransactions, Transfer, TransferRequest, UserInfo, Wallet } from './types';
+
+/** A wallet is created on first deposit/credit, so a brand-new account legitimately has none yet. */
+function isNotFound(error: unknown): boolean {
+  return axios.isAxiosError(error) && error.response?.status === 404;
+}
 
 export const queryKeys = {
   userInfo: ['userinfo'] as const,
@@ -20,26 +26,38 @@ export function useUserInfo() {
   });
 }
 
-/** GET /api/v1/wallets/me (via gateway). */
+/** GET /api/v1/wallets/me (via gateway). Returns null when the user has no wallet yet (404). */
 export function useWallet() {
   return useQuery({
     queryKey: queryKeys.wallet,
-    queryFn: async (): Promise<Wallet> => {
-      const { data } = await apiClient.get<Wallet>('/api/v1/wallets/me');
-      return data;
+    queryFn: async (): Promise<Wallet | null> => {
+      try {
+        const { data } = await apiClient.get<Wallet>('/api/v1/wallets/me');
+        return data;
+      } catch (error) {
+        if (isNotFound(error)) return null;
+        throw error;
+      }
     },
   });
 }
 
-/** GET /api/v1/wallets/me/transactions (via gateway). */
+/** GET /api/v1/wallets/me/transactions (via gateway). Empty when there's no wallet yet (404). */
 export function useTransactions(page = 0, size = 10) {
   return useQuery({
     queryKey: queryKeys.transactions(page),
     queryFn: async (): Promise<PagedTransactions> => {
-      const { data } = await apiClient.get<PagedTransactions>('/api/v1/wallets/me/transactions', {
-        params: { page, size },
-      });
-      return data;
+      try {
+        const { data } = await apiClient.get<PagedTransactions>('/api/v1/wallets/me/transactions', {
+          params: { page, size },
+        });
+        return data;
+      } catch (error) {
+        if (isNotFound(error)) {
+          return { content: [], page, size, totalElements: 0, totalPages: 0 };
+        }
+        throw error;
+      }
     },
   });
 }

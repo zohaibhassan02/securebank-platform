@@ -74,7 +74,7 @@ class RefreshTokenServiceTest {
                         com.securebank.auth.domain.UserStatus.ACTIVE, now, null, 0)));
         org.mockito.Mockito.lenient().when(clients.findById(anyString()))
                 .thenReturn(Optional.of(new OAuth2Client("cid", "spa-client", null, java.util.Set.of(),
-                        java.util.Set.of(), java.util.Set.of(), Duration.ofMinutes(15), Duration.ofDays(7), now)));
+                        java.util.Set.of(), java.util.Set.of(), java.util.Set.of(), Duration.ofMinutes(15), Duration.ofDays(7), now)));
     }
 
     @Test

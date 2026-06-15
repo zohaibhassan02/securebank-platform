@@ -81,8 +81,13 @@ export function AuthProvider({ children, userManager = defaultUserManager }: Aut
       accessToken: user?.access_token ?? null,
       login: () => userManager.signinRedirect(),
       logout: async () => {
+        // Clear the local SPA session first, then run RP-initiated logout against the IdP's
+        // end-session endpoint so the auth-service session cookie is cleared too — otherwise the
+        // next sign-in silently re-uses the existing IdP session (SSO) and skips the login prompt.
+        const idTokenHint = user?.id_token;
         await userManager.removeUser();
         setUser(null);
+        await userManager.signoutRedirect(idTokenHint ? { id_token_hint: idTokenHint } : undefined);
       },
     }),
     [user, isLoading, userManager],

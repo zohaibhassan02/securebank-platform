@@ -101,12 +101,14 @@ class AuthFlowIntegrationTest {
                 Set.of("authorization_code", "refresh_token"),
                 Set.of("openid", "profile"),
                 Set.of(REDIRECT_URI),
+                Set.of(),
                 Duration.ofMinutes(15), Duration.ofDays(7))).clientSecret();
 
         serviceClientSecret = clientService.register(new ClientService.RegisterCommand(
                 SERVICE_CLIENT, false,
                 Set.of("client_credentials"),
                 Set.of("wallet.read"),
+                Set.of(),
                 Set.of(),
                 Duration.ofMinutes(15), null)).clientSecret();
     }

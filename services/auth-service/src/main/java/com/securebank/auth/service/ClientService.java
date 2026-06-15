@@ -63,6 +63,7 @@ public class ClientService {
                 Set.copyOf(command.allowedGrantTypes()),
                 Set.copyOf(command.allowedScopes()),
                 command.redirectUris() == null ? Set.of() : Set.copyOf(command.redirectUris()),
+                command.postLogoutRedirectUris() == null ? Set.of() : Set.copyOf(command.postLogoutRedirectUris()),
                 accessTtl,
                 refreshTtl,
                 Instant.now(clock));
@@ -86,6 +87,7 @@ public class ClientService {
             Set<String> allowedGrantTypes,
             Set<String> allowedScopes,
             Set<String> redirectUris,
+            Set<String> postLogoutRedirectUris,
             Duration accessTokenTtl,
             Duration refreshTokenTtl
     ) {

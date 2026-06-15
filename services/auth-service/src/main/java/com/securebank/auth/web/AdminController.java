@@ -55,6 +55,7 @@ public class AdminController {
                 request.allowedGrantTypes(),
                 request.allowedScopes() == null ? java.util.Set.of() : request.allowedScopes(),
                 request.redirectUris(),
+                request.postLogoutRedirectUris(),
                 request.accessTokenTtl(),
                 request.refreshTokenTtl()));
         return ResponseEntity.status(HttpStatus.CREATED).body(CreateClientResponse.from(result));

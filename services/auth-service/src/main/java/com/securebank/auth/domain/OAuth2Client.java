@@ -17,6 +17,7 @@ public record OAuth2Client(
         Set<String> allowedGrantTypes,
         Set<String> allowedScopes,
         Set<String> redirectUris,
+        Set<String> postLogoutRedirectUris,
         Duration accessTokenTtl,
         Duration refreshTokenTtl,
         Instant createdAt

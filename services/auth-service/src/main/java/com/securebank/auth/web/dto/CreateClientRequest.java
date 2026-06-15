@@ -16,6 +16,7 @@ public record CreateClientRequest(
         @NotEmpty Set<String> allowedGrantTypes,
         Set<String> allowedScopes,
         Set<String> redirectUris,
+        Set<String> postLogoutRedirectUris,
         Duration accessTokenTtl,
         Duration refreshTokenTtl
 ) {

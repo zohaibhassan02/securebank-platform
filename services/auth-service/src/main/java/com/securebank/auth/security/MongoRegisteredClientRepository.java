@@ -72,6 +72,9 @@ public class MongoRegisteredClientRepository implements RegisteredClientReposito
         client.allowedGrantTypes().forEach(grant ->
                 builder.authorizationGrantType(new AuthorizationGrantType(grant)));
         client.redirectUris().forEach(builder::redirectUri);
+        if (client.postLogoutRedirectUris() != null) {
+            client.postLogoutRedirectUris().forEach(builder::postLogoutRedirectUri);
+        }
         client.allowedScopes().forEach(builder::scope);
 
         Duration accessTtl = client.accessTokenTtl() != null ? client.accessTokenTtl() : properties.accessTokenTtl();
@@ -104,6 +107,7 @@ public class MongoRegisteredClientRepository implements RegisteredClientReposito
                 grants,
                 Set.copyOf(rc.getScopes()),
                 Set.copyOf(rc.getRedirectUris()),
+                Set.copyOf(rc.getPostLogoutRedirectUris()),
                 rc.getTokenSettings().getAccessTokenTimeToLive(),
                 rc.getTokenSettings().getRefreshTokenTimeToLive(),
                 rc.getClientIdIssuedAt() != null ? rc.getClientIdIssuedAt() : Instant.now(clock));

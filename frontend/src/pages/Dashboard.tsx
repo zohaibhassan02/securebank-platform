@@ -24,7 +24,7 @@ export function Dashboard() {
       <section aria-label="Wallet">
         {wallet.isLoading && <p className="text-slate-500">Loading wallet…</p>}
         {wallet.isError && <p role="alert" className="text-red-600">Couldn’t load your wallet.</p>}
-        {wallet.data && <WalletCard wallet={wallet.data} />}
+        {!wallet.isLoading && !wallet.isError && <WalletCard wallet={wallet.data ?? null} />}
       </section>
 
       <section className="rounded-lg border border-slate-200 bg-white p-5">

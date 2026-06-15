@@ -1,6 +1,7 @@
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
+import axios from 'axios';
 import { useMutation } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { apiClient } from '../api/client';
@@ -18,6 +19,7 @@ export function Register() {
   const {
     register,
     handleSubmit,
+    getValues,
     formState: { errors },
   } = useForm<RegisterFormValues>({ resolver: zodResolver(registerSchema) });
 
@@ -26,13 +28,35 @@ export function Register() {
       // Public endpoint, routed through the gateway (/auth -> auth-service).
       await apiClient.post('/auth/api/v1/users/register', values);
     },
-    onSuccess: () => {
-      // Hand off to the OIDC login so the new user authenticates via the IdP.
-      void login();
-    },
   });
 
   const onSubmit = handleSubmit((values) => registration.mutate(values));
+
+  const alreadyExists =
+    registration.isError &&
+    axios.isAxiosError(registration.error) &&
+    registration.error.response?.status === 409;
+
+  // Registration creates the account but not a browser session, so we show an explicit success step
+  // (it previously redirected straight to the IdP login, which looked like a failure) and let the
+  // user start the sign-in from here.
+  if (registration.isSuccess) {
+    return (
+      <main className="mx-auto mt-24 max-w-md rounded-lg border border-slate-200 bg-white p-8 text-center">
+        <h1 className="text-2xl font-bold">Account created 🎉</h1>
+        <p className="mt-2 text-slate-600">
+          You can now sign in as <strong>{getValues('email')}</strong>.
+        </p>
+        <button
+          type="button"
+          onClick={() => void login()}
+          className="mt-6 w-full rounded bg-slate-900 px-4 py-2 text-white"
+        >
+          Continue to sign in
+        </button>
+      </main>
+    );
+  }
 
   return (
     <main className="mx-auto mt-24 max-w-md rounded-lg border border-slate-200 bg-white p-8">
@@ -53,7 +77,14 @@ export function Register() {
           {registration.isPending ? 'Creating…' : 'Register & sign in'}
         </button>
         {registration.isError && (
-          <p role="alert" className="text-sm text-red-600">Could not register — that email may already be in use.</p>
+          alreadyExists ? (
+            <p role="alert" className="text-sm text-red-600">
+              An account with that email already exists.{' '}
+              <Link to="/" className="underline">Sign in instead</Link>.
+            </p>
+          ) : (
+            <p role="alert" className="text-sm text-red-600">Couldn’t create your account — please try again.</p>
+          )
         )}
       </form>
       <p className="mt-4 text-sm text-slate-500">
