@@ -1,0 +1,55 @@
+image:
+  repository: securebank/wallet-service
+  tag: ""
+  pullPolicy: IfNotPresent
+
+replicaCount: 1
+containerPort: 9100
+
+service:
+  type: ClusterIP
+  port: 9100
+
+config:
+  SPRING_PROFILES_ACTIVE: docker
+  MONGODB_URI: mongodb://securebank-mongodb:27017/wallet_db
+  KAFKA_BOOTSTRAP_SERVERS: securebank-kafka:9092
+  AUTH_JWK_SET_URI: http://auth-service:9000/oauth2/jwks
+
+secret:
+  enabled: false
+  existingSecret: ""
+
+probes:
+  startup:
+    path: /actuator/health/readiness
+    failureThreshold: 40
+    periodSeconds: 5
+  liveness:
+    path: /actuator/health/liveness
+  readiness:
+    path: /actuator/health/readiness
+
+resources:
+  requests:
+    cpu: 250m
+    memory: 512Mi
+  limits:
+    cpu: "1"
+    memory: 768Mi
+
+hpa:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 3
+  targetCPUUtilizationPercentage: 70
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  seccompProfile:
+    type: RuntimeDefault
+containerSecurityContext:
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop: ["ALL"]

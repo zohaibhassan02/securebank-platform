@@ -1,0 +1,64 @@
+image:
+  repository: securebank/gateway-service
+  tag: ""
+  pullPolicy: IfNotPresent
+
+replicaCount: 1
+containerPort: 8080
+
+service:
+  type: ClusterIP
+  port: 8080
+  nodePort: 30080
+
+ingress:
+  enabled: false
+  className: nginx
+  host: securebank.local
+
+config:
+  REDIS_HOST: securebank-redis
+  REDIS_PORT: "6379"
+  AUTH_JWK_SET_URI: http://auth-service:9000/oauth2/jwks
+  AUTH_SERVICE_URI: http://auth-service:9000
+  WALLET_SERVICE_URI: http://wallet-service:9100
+  TRANSACTION_SERVICE_URI: http://transaction-service:9200
+  GATEWAY_CORS_ALLOWED_ORIGINS: http://localhost:5173
+
+secret:
+  enabled: false
+  existingSecret: ""
+
+probes:
+  startup:
+    path: /actuator/health/readiness
+    failureThreshold: 40
+    periodSeconds: 5
+  liveness:
+    path: /actuator/health/liveness
+  readiness:
+    path: /actuator/health/readiness
+
+resources:
+  requests:
+    cpu: 250m
+    memory: 384Mi
+  limits:
+    cpu: "1"
+    memory: 640Mi
+
+hpa:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 3
+  targetCPUUtilizationPercentage: 70
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  seccompProfile:
+    type: RuntimeDefault
+containerSecurityContext:
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop: ["ALL"]

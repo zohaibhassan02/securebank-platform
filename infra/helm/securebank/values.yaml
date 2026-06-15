@@ -1,0 +1,19 @@
+# Base defaults for the umbrella. Override per environment:
+#   helm upgrade --install securebank infra/helm/securebank -f values-local.yaml
+#   helm upgrade --install securebank infra/helm/securebank -f values-prod.yaml
+#
+# Each per-service section (auth-service, gateway-service, ...) overrides that subchart's values.yaml.
+
+global:
+  imageTag: latest
+
+# Bundled single-instance datastores (charts/infra). Disable in prod for Bitnami/managed.
+infra:
+  enabled: true
+
+# Bitnami datastore toggles — only effective once the deps are added to Chart.yaml (see comments there)
+# and `helm dependency update` is run.
+mongodb:
+  enabled: false
+kafka:
+  enabled: false

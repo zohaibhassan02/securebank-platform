@@ -1,0 +1,55 @@
+image:
+  repository: securebank/notification-service
+  tag: ""
+  pullPolicy: IfNotPresent
+
+replicaCount: 1
+containerPort: 3000
+
+service:
+  type: ClusterIP
+  port: 3000
+
+config:
+  KAFKA_BROKERS: securebank-kafka:9092
+  KAFKA_GROUP_ID: notification-service
+  AUTH_EVENTS_TOPIC: auth.events
+  TRANSACTION_EVENTS_TOPIC: transaction.events
+  DLQ_TOPIC: notification.dlq
+  HEALTH_PORT: "3000"
+  LOG_LEVEL: info
+
+secret:
+  enabled: false
+  existingSecret: ""
+
+# Node service exposes a single /health endpoint (no liveness/readiness split).
+probes:
+  liveness:
+    path: /health
+  readiness:
+    path: /health
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 256Mi
+
+hpa:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 3
+  targetCPUUtilizationPercentage: 70
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  seccompProfile:
+    type: RuntimeDefault
+containerSecurityContext:
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop: ["ALL"]

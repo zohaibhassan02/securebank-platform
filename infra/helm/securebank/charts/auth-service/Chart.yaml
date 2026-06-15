@@ -1,0 +1,5 @@
+apiVersion: v2
+name: auth-service
+description: SecureBank auth-service subchart
+type: application
+version: 0.1.0

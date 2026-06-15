@@ -1,0 +1,39 @@
+image:
+  repository: securebank/frontend
+  tag: ""
+  pullPolicy: IfNotPresent
+
+replicaCount: 1
+containerPort: 80
+
+service:
+  type: ClusterIP
+  port: 80
+
+secret:
+  enabled: false
+  existingSecret: ""
+
+probes:
+  liveness:
+    path: /healthz
+  readiness:
+    path: /healthz
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    cpu: 200m
+    memory: 128Mi
+
+hpa:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 3
+  targetCPUUtilizationPercentage: 70
+
+# nginx:alpine runs its master as root; leave the security context unset for the demo image.
+podSecurityContext: {}
+containerSecurityContext: {}

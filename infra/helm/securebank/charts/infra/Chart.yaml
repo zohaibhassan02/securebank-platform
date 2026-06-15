@@ -1,0 +1,6 @@
+apiVersion: v2
+name: infra
+description: Minimal single-instance MongoDB + Kafka + Redis for local (kind/minikube). Not for prod —
+  use the Bitnami subcharts (see umbrella Chart.yaml) or managed datastores instead.
+type: application
+version: 0.1.0

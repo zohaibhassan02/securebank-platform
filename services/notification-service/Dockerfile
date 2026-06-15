@@ -21,6 +21,6 @@ COPY --from=deps /app/node_modules ./node_modules
 COPY --from=builder /app/dist ./dist
 COPY package.json ./
 # node:20-alpine ships a non-root `node` user.
-USER node
+USER 1000
 EXPOSE 3000
 CMD ["node", "dist/index.js"]

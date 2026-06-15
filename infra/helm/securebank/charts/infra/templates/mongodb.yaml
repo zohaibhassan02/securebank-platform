@@ -1,0 +1,53 @@
+{{- if .Values.enabled }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: securebank-mongodb
+  labels:
+    app.kubernetes.io/name: securebank-mongodb
+    app.kubernetes.io/part-of: securebank
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: securebank-mongodb
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: securebank-mongodb
+    spec:
+      containers:
+        - name: mongodb
+          image: {{ .Values.mongodb.image | quote }}
+          ports:
+            - name: mongo
+              containerPort: 27017
+          readinessProbe:
+            tcpSocket:
+              port: mongo
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          resources:
+            {{- toYaml .Values.mongodb.resources | nindent 12 }}
+          volumeMounts:
+            - name: data
+              mountPath: /data/db
+      volumes:
+        # Ephemeral for local; use a PVC/StatefulSet for anything you care about.
+        - name: data
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: securebank-mongodb
+  labels:
+    app.kubernetes.io/name: securebank-mongodb
+spec:
+  selector:
+    app.kubernetes.io/name: securebank-mongodb
+  ports:
+    - name: mongo
+      port: 27017
+      targetPort: mongo
+{{- end }}

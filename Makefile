@@ -5,7 +5,10 @@
 MVNW := ./mvnw
 RUN_PROFILE := -Dspring-boot.run.profiles=local
 
-.PHONY: help infra-up infra-down infra-logs run-auth run-gateway run-wallet run-transaction run-notification run-frontend test test-notification test-frontend register-spa-client
+.PHONY: help infra-up infra-down infra-logs run-auth run-gateway run-wallet run-transaction run-notification run-frontend test test-notification test-frontend register-spa-client k8s-images k8s-local k8s-down
+
+KIND_CLUSTER := securebank
+SERVICES := auth-service gateway-service wallet-service transaction-service notification-service frontend
 
 help: ## List available targets
 	@grep -E '^[a-zA-Z0-9_-]+:.*?## .*$$' $(MAKEFILE_LIST) | \
@@ -53,3 +56,24 @@ test: ## Run all module tests (Java services + Node notification-service)
 	$(MVNW) -f services/wallet-service/pom.xml test
 	$(MVNW) -f services/transaction-service/pom.xml test
 	cd services/notification-service && npm install && npm test
+
+k8s-images: ## Build all container images (Java services use the repo root as build context)
+	docker build -f services/auth-service/Dockerfile -t securebank/auth-service:latest .
+	docker build -f services/gateway-service/Dockerfile -t securebank/gateway-service:latest .
+	docker build -f services/wallet-service/Dockerfile -t securebank/wallet-service:latest .
+	docker build -f services/transaction-service/Dockerfile -t securebank/transaction-service:latest .
+	docker build -t securebank/notification-service:latest services/notification-service
+	docker build -t securebank/frontend:latest frontend
+
+k8s-local: k8s-images ## kind cluster + load images + helm install (values-local) + wait + print gateway URL
+	@kind get clusters | grep -qx $(KIND_CLUSTER) || kind create cluster --name $(KIND_CLUSTER)
+	@for img in $(SERVICES); do kind load docker-image securebank/$$img:latest --name $(KIND_CLUSTER); done
+	helm upgrade --install securebank infra/helm/securebank \
+		-f infra/helm/securebank/values-local.yaml \
+		--namespace securebank --create-namespace --wait --timeout 12m
+	kubectl -n securebank get pods
+	@echo ""
+	@echo "Gateway: kubectl -n securebank port-forward svc/gateway-service 8080:8080  ->  http://localhost:8080"
+
+k8s-down: ## Delete the local kind cluster
+	kind delete cluster --name $(KIND_CLUSTER)

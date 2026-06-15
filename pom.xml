@@ -107,6 +107,17 @@
                     <groupId>org.springframework.boot</groupId>
                     <artifactId>spring-boot-maven-plugin</artifactId>
                     <version>${spring-boot.version}</version>
+                    <!-- We inherit from securebank-parent (not spring-boot-starter-parent), so the
+                         repackage execution that produces the executable/layered jar must be declared
+                         explicitly; it is not auto-bound by the spring-boot-dependencies BOM. -->
+                    <executions>
+                        <execution>
+                            <id>repackage</id>
+                            <goals>
+                                <goal>repackage</goal>
+                            </goals>
+                        </execution>
+                    </executions>
                 </plugin>
             </plugins>
         </pluginManagement>

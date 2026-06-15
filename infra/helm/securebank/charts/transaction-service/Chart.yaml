@@ -1,0 +1,5 @@
+apiVersion: v2
+name: transaction-service
+description: SecureBank transaction-service subchart
+type: application
+version: 0.1.0

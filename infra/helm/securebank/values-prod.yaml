@@ -1,0 +1,76 @@
+# Production placeholder. NOT runnable as-is — it assumes:
+#   1. The Bitnami mongodb + kafka deps are added to Chart.yaml and `helm dependency update` was run.
+#   2. Secrets (master key, DB credentials, connection strings) are provisioned out of band as the
+#      referenced existingSecrets (e.g. via External Secrets / Sealed Secrets).
+#   3. A real image registry and pinned tags.
+
+global:
+  imageTag: "0.1.0"
+
+# Use managed/Bitnami datastores instead of the bundled single-instance ones.
+infra:
+  enabled: false
+mongodb:
+  enabled: true
+  # auth: { rootPassword: "<from-secret>" }  # configure per Bitnami chart values
+kafka:
+  enabled: true
+
+gateway-service:
+  replicaCount: 3
+  service:
+    type: LoadBalancer
+  ingress:
+    enabled: true
+    className: nginx
+    host: api.securebank.example.com
+  resources:
+    requests: { cpu: 500m, memory: 768Mi }
+    limits: { cpu: "2", memory: 1Gi }
+  hpa:
+    enabled: true
+    minReplicas: 3
+    maxReplicas: 10
+    targetCPUUtilizationPercentage: 65
+
+auth-service:
+  replicaCount: 3
+  secret:
+    enabled: true
+    existingSecret: auth-service-secret   # AUTH_MASTER_KEY + MONGODB_URI live here
+  resources:
+    requests: { cpu: 500m, memory: 768Mi }
+    limits: { cpu: "2", memory: 1Gi }
+  hpa:
+    enabled: true
+    minReplicas: 3
+    maxReplicas: 10
+    targetCPUUtilizationPercentage: 65
+
+wallet-service:
+  replicaCount: 3
+  secret:
+    enabled: true
+    existingSecret: wallet-service-secret
+  hpa:
+    enabled: true
+    minReplicas: 3
+    maxReplicas: 10
+    targetCPUUtilizationPercentage: 65
+
+transaction-service:
+  replicaCount: 3
+  secret:
+    enabled: true
+    existingSecret: transaction-service-secret
+  hpa:
+    enabled: true
+    minReplicas: 3
+    maxReplicas: 10
+    targetCPUUtilizationPercentage: 65
+
+notification-service:
+  replicaCount: 2
+
+frontend:
+  replicaCount: 2

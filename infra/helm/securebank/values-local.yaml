@@ -1,0 +1,40 @@
+# Local profile for kind/minikube: bundled datastores, NodePort gateway, small footprint, HPA off.
+
+infra:
+  enabled: true
+
+# Expose the gateway on a NodePort so `kind`/`minikube` can reach it from the host.
+gateway-service:
+  service:
+    type: NodePort
+    nodePort: 30080
+  resources:
+    requests:
+      memory: 320Mi
+
+# Single replica everywhere (subchart defaults already small); HPA stays off (no metrics-server on kind).
+# Memory requests are trimmed so the whole stack — plus a rolling-upgrade surge pod — fits on one
+# small kind node. Limits are left at the subchart defaults; these are scheduling reservations only.
+auth-service:
+  replicaCount: 1
+  resources:
+    requests:
+      memory: 320Mi
+  # Seed the demo admin/user + SPA public client so the stack is usable immediately on kind.
+  # (Off by default / in prod; see LocalBootstrapSeeder.)
+  config:
+    SECUREBANK_BOOTSTRAP_SEED: "true"
+wallet-service:
+  replicaCount: 1
+  resources:
+    requests:
+      memory: 320Mi
+transaction-service:
+  replicaCount: 1
+  resources:
+    requests:
+      memory: 320Mi
+notification-service:
+  replicaCount: 1
+frontend:
+  replicaCount: 1

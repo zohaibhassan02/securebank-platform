@@ -1,0 +1,41 @@
+apiVersion: v2
+name: securebank
+description: Umbrella chart for the SecureBank digital banking platform
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
+
+dependencies:
+  - name: auth-service
+    version: 0.1.0
+  - name: gateway-service
+    version: 0.1.0
+  - name: wallet-service
+    version: 0.1.0
+  - name: transaction-service
+    version: 0.1.0
+  - name: notification-service
+    version: 0.1.0
+  - name: frontend
+    version: 0.1.0
+  - name: infra
+    version: 0.1.0
+    condition: infra.enabled
+
+# Per-service subcharts live in charts/ and render automatically. Toggle the bundled local
+# datastores (charts/infra: mongo + kafka + redis) via `infra.enabled`.
+#
+# For production, swap the local infra for managed/HA datastores by adding the Bitnami subcharts
+# below and running `helm dependency update`, then disable infra (infra.enabled=false) and set
+# mongodb.* / kafka.* in values-prod.yaml. (Bitnami's free catalog availability changed in 2025, so
+# pin versions / use your registry mirror as appropriate.)
+#
+# dependencies:
+#   - name: mongodb
+#     version: "15.x.x"
+#     repository: "oci://registry-1.docker.io/bitnamicharts"
+#     condition: mongodb.enabled
+#   - name: kafka
+#     version: "29.x.x"
+#     repository: "oci://registry-1.docker.io/bitnamicharts"
+#     condition: kafka.enabled

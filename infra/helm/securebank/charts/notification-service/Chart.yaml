@@ -1,0 +1,5 @@
+apiVersion: v2
+name: notification-service
+description: SecureBank notification-service subchart
+type: application
+version: 0.1.0

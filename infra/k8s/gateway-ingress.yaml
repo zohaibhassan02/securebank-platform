@@ -1,0 +1,23 @@
+# Requires an ingress controller (e.g. ingress-nginx). All external API traffic enters via the gateway.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: securebank-gateway
+  namespace: securebank
+  labels:
+    app.kubernetes.io/name: gateway-service
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-body-size: "1m"
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: securebank.local
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: gateway-service
+                port:
+                  number: 8080
