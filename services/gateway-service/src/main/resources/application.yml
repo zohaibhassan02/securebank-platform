@@ -25,7 +25,7 @@ spring:
           '[/api/v1/**]':
             allowed-origins: ${GATEWAY_CORS_ALLOWED_ORIGINS:http://localhost:5173}
             allowed-methods: [GET, POST, PUT, PATCH, DELETE, OPTIONS]
-            allowed-headers: [Authorization, Content-Type, X-Correlation-Id, X-Requested-With]
+            allowed-headers: [Authorization, Content-Type, Idempotency-Key, X-Correlation-Id, X-Requested-With]
             allow-credentials: true
             max-age: 3600
       routes:
