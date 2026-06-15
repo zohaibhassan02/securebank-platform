@@ -16,6 +16,8 @@ RUN java -Djarmode=layertools -jar services/transaction-service/target/*.jar ext
 # ---- runtime (JRE, non-root, layered copy for cache-friendliness) ----
 FROM eclipse-temurin:17-jre-jammy AS runtime
 WORKDIR /app
+# Patch OS packages (e.g. libssl3) beyond what the base image ships, to clear OS-level CVEs.
+RUN apt-get update && apt-get upgrade -y && rm -rf /var/lib/apt/lists/*
 RUN groupadd --system --gid 1000 spring && useradd --system --uid 1000 --gid 1000 --home-dir /app spring
 COPY --from=builder /workspace/extracted/dependencies/ ./
 COPY --from=builder /workspace/extracted/spring-boot-loader/ ./

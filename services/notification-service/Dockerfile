@@ -17,6 +17,8 @@ RUN npm ci --omit=dev
 FROM node:20-alpine AS runtime
 WORKDIR /app
 ENV NODE_ENV=production
+# Patch OS packages (e.g. libcrypto3/libssl3) beyond what the base image ships.
+RUN apk --no-cache upgrade
 COPY --from=deps /app/node_modules ./node_modules
 COPY --from=builder /app/dist ./dist
 COPY package.json ./

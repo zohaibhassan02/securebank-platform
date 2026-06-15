@@ -52,11 +52,11 @@
             <artifactId>spring-kafka</artifactId>
         </dependency>
 
-        <!-- Argon2id password hashing requires Bouncy Castle on the classpath -->
+        <!-- Argon2id password hashing requires Bouncy Castle on the classpath.
+             Version is managed in the parent pom (pinned to 1.84 for CVE-2026-5598). -->
         <dependency>
             <groupId>org.bouncycastle</groupId>
             <artifactId>bcprov-jdk18on</artifactId>
-            <version>1.78.1</version>
         </dependency>
 
         <!-- Observability / ops -->
