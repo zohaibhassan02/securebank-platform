@@ -5,6 +5,7 @@ import axios from 'axios';
 import { useMutation } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { apiClient } from '../api/client';
+import { config } from '../config';
 import { useAuth } from '../auth/useAuth';
 
 const registerSchema = z.object({
@@ -25,8 +26,9 @@ export function Register() {
 
   const registration = useMutation({
     mutationFn: async (values: RegisterFormValues): Promise<void> => {
-      // Public endpoint, routed through the gateway (/auth -> auth-service).
-      await apiClient.post('/auth/api/v1/users/register', values);
+      // Public endpoint, called directly on auth-service (like /userinfo). The gateway only handles
+      // CORS for /api/v1/** now, so /auth/** preflights through it have no CORS headers.
+      await apiClient.post(`${config.oidcAuthority}/api/v1/users/register`, values);
     },
   });
 
