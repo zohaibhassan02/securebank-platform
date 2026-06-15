@@ -1,0 +1,10 @@
+# GitOps staging overlay.
+#
+# This file is the single source of truth for what is deployed to the (illustrative) staging
+# environment. It is NOT applied by a person — the `deploy-staging` GitHub Actions workflow bumps
+# `global.imageTag` below and opens a pull request. A reviewer merges it, and a GitOps controller
+# (Argo CD / Flux) would reconcile the cluster to match. See .github/workflows/deploy-staging.yml.
+#
+# Values here are merged on top of infra/helm/securebank/values-prod.yaml at deploy time.
+global:
+  imageTag: "0.0.0-placeholder"

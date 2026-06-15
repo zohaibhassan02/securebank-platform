@@ -1,0 +1,49 @@
+name: Deploy to Staging (GitOps)
+
+# Placeholder demonstrating a GitOps-style deploy. It does NOT touch any cluster: it bumps the
+# staging image tag in gitops/staging/values.yaml and opens a PR. Merging that PR is what a GitOps
+# controller (Argo CD / Flux) would reconcile from — keeping the cluster state in git.
+
+on:
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: 'Image tag to roll out to staging (e.g. v1.2.3 or a short SHA)'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  bump:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Bump staging image tag
+        env:
+          IMAGE_TAG: ${{ inputs.image_tag }}
+        run: |
+          file=gitops/staging/values.yaml
+          sed -i "s|^  imageTag:.*|  imageTag: \"${IMAGE_TAG}\"|" "$file"
+          echo "Updated staging overlay:"
+          git diff -- "$file"
+
+      - name: Open pull request
+        uses: peter-evans/create-pull-request@v6
+        with:
+          commit-message: "chore(staging): roll out image tag ${{ inputs.image_tag }}"
+          title: "Deploy ${{ inputs.image_tag }} to staging"
+          body: |
+            Automated GitOps bump of the staging image tag to `${{ inputs.image_tag }}`.
+
+            Merging this PR is the deploy signal: a GitOps controller (Argo CD / Flux) reconciles
+            the staging cluster to `gitops/staging/values.yaml`. No direct `kubectl`/`helm` access
+            is used by this workflow.
+          branch: deploy/staging-${{ inputs.image_tag }}
+          base: main
+          labels: |
+            deployment
+            staging

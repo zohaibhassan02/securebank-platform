@@ -1,0 +1,150 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Detect which parts of the monorepo changed so unchanged services aren't rebuilt.
+  detect:
+    runs-on: ubuntu-latest
+    outputs:
+      java: ${{ steps.matrix.outputs.java }}
+      node: ${{ steps.matrix.outputs.node }}
+      java_any: ${{ steps.matrix.outputs.java_any }}
+      node_any: ${{ steps.matrix.outputs.node_any }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            auth-service:
+              - 'services/auth-service/**'
+              - 'pom.xml'
+              - '.mvn/**'
+              - 'mvnw'
+            gateway-service:
+              - 'services/gateway-service/**'
+              - 'pom.xml'
+              - '.mvn/**'
+              - 'mvnw'
+            wallet-service:
+              - 'services/wallet-service/**'
+              - 'pom.xml'
+              - '.mvn/**'
+              - 'mvnw'
+            transaction-service:
+              - 'services/transaction-service/**'
+              - 'pom.xml'
+              - '.mvn/**'
+              - 'mvnw'
+            notification-service:
+              - 'services/notification-service/**'
+            frontend:
+              - 'frontend/**'
+      # Turn the list of changed filters into matrices: a string array for Java services and an
+      # array of {name,dir,build} objects for the Node projects (which live in different paths).
+      - id: matrix
+        env:
+          CHANGES: ${{ steps.filter.outputs.changes }}
+        run: |
+          java=$(jq -cn --argjson c "$CHANGES" '[$c[] | select(. == "auth-service" or . == "gateway-service" or . == "wallet-service" or . == "transaction-service")]')
+          node=$(jq -cn --argjson c "$CHANGES" '[$c[] | select(. == "notification-service" or . == "frontend") | if . == "frontend" then {name: "frontend", dir: "frontend", build: true} else {name: ., dir: ("services/" + .), build: false} end]')
+          {
+            echo "java=$java"
+            echo "node=$node"
+            [ "$java" = "[]" ] && echo "java_any=false" || echo "java_any=true"
+            [ "$node" = "[]" ] && echo "node_any=false" || echo "node_any=true"
+          } >> "$GITHUB_OUTPUT"
+
+  # Build, test and cover each changed Java service.
+  java:
+    needs: detect
+    if: needs.detect.outputs.java_any == 'true'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        service: ${{ fromJSON(needs.detect.outputs.java) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+      - name: Build, test and verify (Testcontainers)
+        run: ./mvnw -B -pl services/${{ matrix.service }} -am verify
+      - name: Upload JaCoCo coverage
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jacoco-${{ matrix.service }}
+          path: services/${{ matrix.service }}/target/site/jacoco
+          if-no-files-found: warn
+      - name: Trivy filesystem scan
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: fs
+          scan-ref: services/${{ matrix.service }}
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          format: table
+          exit-code: '0'
+
+  # Build, test and lint the Node projects (notification-service always; frontend also builds).
+  node:
+    needs: detect
+    if: needs.detect.outputs.node_any == 'true'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        project: ${{ fromJSON(needs.detect.outputs.node) }}
+    defaults:
+      run:
+        working-directory: ${{ matrix.project.dir }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: ${{ matrix.project.dir }}/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run lint
+      - name: Build (frontend only)
+        if: matrix.project.build
+        run: npm run build
+      - name: Trivy filesystem scan
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: fs
+          scan-ref: ${{ matrix.project.dir }}
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          format: table
+          exit-code: '0'
+
+  # Static application security testing over the Java sources (OWASP Top Ten + Java rulesets).
+  sast:
+    needs: detect
+    if: needs.detect.outputs.java_any == 'true'
+    runs-on: ubuntu-latest
+    container:
+      image: semgrep/semgrep
+    steps:
+      - uses: actions/checkout@v4
+      - name: Semgrep (OWASP + Java)
+        # Report-only: surfaces findings in the logs without blocking the PR. Add --error to gate.
+        run: semgrep scan --config p/owasp-top-ten --config p/java services
