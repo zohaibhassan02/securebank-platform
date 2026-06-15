@@ -87,7 +87,13 @@ export function AuthProvider({ children, userManager = defaultUserManager }: Aut
         const idTokenHint = user?.id_token;
         await userManager.removeUser();
         setUser(null);
-        await userManager.signoutRedirect(idTokenHint ? { id_token_hint: idTokenHint } : undefined);
+        if (idTokenHint) {
+          await userManager.signoutRedirect({ id_token_hint: idTokenHint });
+        } else {
+          // Without an id_token the IdP can't validate the end-session request (it would land on an
+          // error page). The local session is already cleared, so just return to the landing page.
+          window.location.assign('/');
+        }
       },
     }),
     [user, isLoading, userManager],

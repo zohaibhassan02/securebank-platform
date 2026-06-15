@@ -3,12 +3,13 @@ import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import type { Mock } from 'vitest';
 import { Dashboard } from '../src/pages/Dashboard';
-import { useTransactions, useTransfer, useUserInfo, useWallet } from '../src/api/queries';
+import { useDeposit, useTransactions, useTransfer, useUserInfo, useWallet } from '../src/api/queries';
 
 vi.mock('../src/api/queries', () => ({
   useUserInfo: vi.fn(),
   useWallet: vi.fn(),
   useTransactions: vi.fn(),
+  useDeposit: vi.fn(),
   useTransfer: vi.fn(),
 }));
 
@@ -16,6 +17,7 @@ const renderDashboard = () => render(<Dashboard />, { wrapper: MemoryRouter });
 
 beforeEach(() => {
   (useUserInfo as Mock).mockReturnValue({ isLoading: false, data: { sub: 'alice@example.com', email: 'alice@example.com' } });
+  (useDeposit as Mock).mockReturnValue({ mutate: vi.fn(), isPending: false, isError: false, isSuccess: false });
   (useTransfer as Mock).mockReturnValue({ mutate: vi.fn(), isPending: false, isError: false, isSuccess: false });
   (useTransactions as Mock).mockReturnValue({ isLoading: false, isError: false, data: { content: [] } });
   (useWallet as Mock).mockReturnValue({ isLoading: true, isError: false, data: undefined });

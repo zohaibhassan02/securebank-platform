@@ -25,15 +25,30 @@ make k8s-local
 ```
 
 That target: builds all six images → creates the `securebank` kind cluster (if absent) → loads the
-images into it → `helm upgrade --install` with `values-local.yaml` → waits for readiness → prints how
-to reach the gateway.
+images into it → `helm upgrade --install` with `values-local.yaml` → waits for readiness.
 
-Reach the gateway and exercise the flow:
+### Use the app in your browser
 
 ```bash
-kubectl -n securebank port-forward svc/gateway-service 8080:8080
-# in another shell — register, log in (PKCE), check wallet, transfer (same flow as the SPA)
+make k8s-forward     # port-forwards gateway:8080, auth:9000, frontend:5173 (Ctrl-C to stop)
 ```
+
+Then open **http://localhost:5173** and either register a new account or sign in with a seeded one:
+
+| Account | Password |
+|---------|----------|
+| `demo@securebank.local` | `demo-password-123` |
+| `admin@securebank.local` | `admin-password-123` |
+
+Then **Add funds** (deposit) to fund your wallet and **Transfer** to another user. Sign out clears the
+session (RP-initiated logout) so the next sign-in prompts for credentials.
+
+> The three ports are fixed: the SPA bundle and the seeded OAuth client expect the gateway at
+> `:8080`, auth as the OIDC authority at `:9000`, and the frontend at `:5173` (redirect `/callback`).
+> `values-local` sets `AUTH_ISSUER=http://localhost:9000` so the browser's token validation passes;
+> resource servers still validate by JWKS signature, so in-cluster auth is unaffected. Visiting
+> `http://localhost:9000` directly shows a Spring "Whitelabel" page — that's expected; it's the
+> OAuth/OIDC API server, not a web page. The app is `http://localhost:5173`.
 
 Tear down:
 

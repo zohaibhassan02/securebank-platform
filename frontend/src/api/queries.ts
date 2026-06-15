@@ -2,7 +2,7 @@ import axios from 'axios';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiClient } from './client';
 import { config } from '../config';
-import type { PagedTransactions, Transfer, TransferRequest, UserInfo, Wallet } from './types';
+import type { DepositRequest, PagedTransactions, Transfer, TransferRequest, UserInfo, Wallet } from './types';
 
 /** A wallet is created on first deposit/credit, so a brand-new account legitimately has none yet. */
 function isNotFound(error: unknown): boolean {
@@ -58,6 +58,21 @@ export function useTransactions(page = 0, size = 10) {
         }
         throw error;
       }
+    },
+  });
+}
+
+/** POST /api/v1/wallets/me/deposit (via gateway). Funds the wallet, auto-creating it on first use. */
+export function useDeposit() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (request: DepositRequest): Promise<Wallet> => {
+      const { data } = await apiClient.post<Wallet>('/api/v1/wallets/me/deposit', request);
+      return data;
+    },
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: queryKeys.wallet });
+      void queryClient.invalidateQueries({ queryKey: ['wallet-transactions'] });
     },
   });
 }

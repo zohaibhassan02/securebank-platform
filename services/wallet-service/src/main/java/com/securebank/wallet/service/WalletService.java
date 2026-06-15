@@ -90,6 +90,10 @@ public class WalletService {
     }
 
     public Wallet deposit(String userId, BigDecimal amount, String currency) {
+        // Depositing into a not-yet-created wallet creates it first (idempotent). This unblocks users
+        // whose wallet hasn't been provisioned by the registration event yet (or at all, e.g. seeded
+        // accounts), so "make a deposit to get started" always works.
+        createWalletForUser(userId);
         return applyBalanceChange(userId, currency, TransactionType.CREDIT, amount, "Deposit",
                 WalletEventType.FUNDS_DEPOSITED);
     }

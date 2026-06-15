@@ -24,6 +24,10 @@ auth-service:
   # (Off by default / in prod; see LocalBootstrapSeeder.)
   config:
     SECUREBANK_BOOTSTRAP_SEED: "true"
+    # The browser reaches auth-service via `kubectl port-forward` at localhost:9000, so the OIDC
+    # issuer must be localhost:9000 for the SPA's token validation to pass. Resource servers validate
+    # tokens by JWKS signature (not issuer), so this doesn't affect in-cluster service-to-service auth.
+    AUTH_ISSUER: "http://localhost:9000"
 wallet-service:
   replicaCount: 1
   resources:

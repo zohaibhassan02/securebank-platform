@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { useTransactions, useUserInfo, useWallet } from '../api/queries';
 import { WalletCard } from '../components/WalletCard';
 import { TransactionList } from '../components/TransactionList';
+import { DepositForm } from '../components/DepositForm';
 import { TransferForm } from '../components/TransferForm';
 
 export function Dashboard() {
@@ -27,9 +28,14 @@ export function Dashboard() {
         {!wallet.isLoading && !wallet.isError && <WalletCard wallet={wallet.data ?? null} />}
       </section>
 
-      <section className="rounded-lg border border-slate-200 bg-white p-5">
-        <TransferForm />
-      </section>
+      <div className="grid gap-4 md:grid-cols-2">
+        <section className="rounded-lg border border-slate-200 bg-white p-5">
+          <DepositForm />
+        </section>
+        <section className="rounded-lg border border-slate-200 bg-white p-5">
+          <TransferForm />
+        </section>
+      </div>
 
       <section className="rounded-lg border border-slate-200 bg-white p-5" aria-label="Transactions">
         <h2 className="mb-3 text-lg font-semibold">Recent transactions</h2>

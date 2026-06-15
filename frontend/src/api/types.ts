@@ -45,3 +45,8 @@ export interface TransferRequest {
   amount: number;
   currency: string;
 }
+
+export interface DepositRequest {
+  amount: number;
+  currency: string;
+}

@@ -5,7 +5,7 @@
 MVNW := ./mvnw
 RUN_PROFILE := -Dspring-boot.run.profiles=local
 
-.PHONY: help infra-up infra-down infra-logs run-auth run-gateway run-wallet run-transaction run-notification run-frontend test test-notification test-frontend register-spa-client k8s-images k8s-local k8s-down
+.PHONY: help infra-up infra-down infra-logs run-auth run-gateway run-wallet run-transaction run-notification run-frontend test test-notification test-frontend register-spa-client k8s-images k8s-local k8s-forward k8s-down
 
 KIND_CLUSTER := securebank
 SERVICES := auth-service gateway-service wallet-service transaction-service notification-service frontend
@@ -73,7 +73,10 @@ k8s-local: k8s-images ## kind cluster + load images + helm install (values-local
 		--namespace securebank --create-namespace --wait --timeout 12m
 	kubectl -n securebank get pods
 	@echo ""
-	@echo "Gateway: kubectl -n securebank port-forward svc/gateway-service 8080:8080  ->  http://localhost:8080"
+	@echo "Next: run 'make k8s-forward' to open the app at http://localhost:5173"
+
+k8s-forward: ## Port-forward gateway/auth/frontend and print the demo URL + seeded logins
+	./scripts/port-forward.sh
 
 k8s-down: ## Delete the local kind cluster
 	kind delete cluster --name $(KIND_CLUSTER)
