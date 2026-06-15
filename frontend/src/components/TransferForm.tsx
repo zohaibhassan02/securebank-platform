@@ -1,7 +1,20 @@
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
+import axios from 'axios';
 import { useTransfer } from '../api/queries';
+
+/** Surface the real reason (recipient missing, insufficient funds, …) instead of a generic message. */
+function transferErrorMessage(error: unknown): string {
+  if (axios.isAxiosError(error)) {
+    const status = error.response?.status;
+    const data = error.response?.data as { detail?: string; title?: string } | undefined;
+    if (status === 404) return 'Recipient not found — they need a registered SecureBank account.';
+    if (data?.detail) return data.detail;
+    if (data?.title) return data.title;
+  }
+  return 'Transfer failed. Please check the details and try again.';
+}
 
 const transferSchema = z.object({
   toUserEmail: z.string().email('Enter a valid email'),
@@ -87,7 +100,7 @@ export function TransferForm() {
         </p>
       )}
       {transfer.isError && (
-        <p role="alert" className="text-sm text-red-600">Transfer failed. Please check the details and try again.</p>
+        <p role="alert" className="text-sm text-red-600">{transferErrorMessage(transfer.error)}</p>
       )}
     </form>
   );

@@ -122,6 +122,9 @@ public class WalletService {
      * Credit a wallet as one leg of a transfer (or its compensation). See {@link #transferDebit}.
      */
     public Wallet transferCredit(String userId, BigDecimal amount, String currency, String description) {
+        // The recipient may not have a wallet yet (e.g. they registered but never deposited, or are a
+        // seeded account). Create it (idempotent) so receiving a transfer can't fail with 404.
+        createWalletForUser(userId);
         return applyBalanceChange(userId, currency, TransactionType.CREDIT, amount, description, null);
     }
 
