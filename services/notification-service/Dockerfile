@@ -17,8 +17,10 @@ RUN npm ci --omit=dev
 FROM node:20-alpine AS runtime
 WORKDIR /app
 ENV NODE_ENV=production
-# Patch OS packages (e.g. libcrypto3/libssl3) beyond what the base image ships.
-RUN apk --no-cache upgrade
+# Patch OS packages (e.g. libcrypto3/libssl3) and drop the bundled npm CLI: it isn't needed to run
+# the app and ships vulnerable transitive deps (tar/glob/cross-spawn) that trip the image scanner.
+RUN apk --no-cache upgrade \
+    && rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
 COPY --from=deps /app/node_modules ./node_modules
 COPY --from=builder /app/dist ./dist
 COPY package.json ./
