@@ -13,6 +13,10 @@ vi.mock('../src/api/queries', () => ({
   useTransfer: vi.fn(),
 }));
 
+vi.mock('../src/auth/useAuth', () => ({
+  useAuth: () => ({ isAdmin: false }),
+}));
+
 const renderDashboard = () => render(<Dashboard />, { wrapper: MemoryRouter });
 
 beforeEach(() => {

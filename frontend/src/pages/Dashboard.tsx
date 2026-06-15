@@ -1,11 +1,13 @@
 import { Link } from 'react-router-dom';
 import { useTransactions, useUserInfo, useWallet } from '../api/queries';
+import { useAuth } from '../auth/useAuth';
 import { WalletCard } from '../components/WalletCard';
 import { TransactionList } from '../components/TransactionList';
 import { DepositForm } from '../components/DepositForm';
 import { TransferForm } from '../components/TransferForm';
 
 export function Dashboard() {
+  const { isAdmin } = useAuth();
   const userInfo = useUserInfo();
   const wallet = useWallet();
   const transactions = useTransactions();
@@ -19,7 +21,12 @@ export function Dashboard() {
             {userInfo.isLoading ? 'Loading account…' : `Signed in as ${userInfo.data?.email ?? userInfo.data?.sub ?? 'user'}`}
           </p>
         </div>
-        <Link to="/logout" className="rounded border border-slate-300 px-3 py-1.5 text-sm">Sign out</Link>
+        <div className="flex items-center gap-2">
+          {isAdmin && (
+            <Link to="/admin" className="rounded border border-slate-300 px-3 py-1.5 text-sm">Admin</Link>
+          )}
+          <Link to="/logout" className="rounded border border-slate-300 px-3 py-1.5 text-sm">Sign out</Link>
+        </div>
       </header>
 
       <section aria-label="Wallet">

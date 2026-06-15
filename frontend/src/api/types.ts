@@ -50,3 +50,20 @@ export interface DepositRequest {
   amount: number;
   currency: string;
 }
+
+export interface AdminUser {
+  id: string;
+  email: string;
+  roles: string[];
+  status: string;
+  createdAt: string;
+  lastLoginAt: string | null;
+}
+
+export interface PagedUsers {
+  content: AdminUser[];
+  page: number;
+  size: number;
+  totalElements: number;
+  totalPages: number;
+}

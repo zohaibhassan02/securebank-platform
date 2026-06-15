@@ -7,6 +7,7 @@ import { Register } from './pages/Register';
 import { Callback } from './pages/Callback';
 import { SilentRenew } from './pages/SilentRenew';
 import { Dashboard } from './pages/Dashboard';
+import { Admin } from './pages/Admin';
 import { Logout } from './pages/Logout';
 
 const queryClient = new QueryClient({
@@ -29,6 +30,14 @@ export function App() {
               element={
                 <ProtectedRoute>
                   <Dashboard />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin"
+              element={
+                <ProtectedRoute>
+                  <Admin />
                 </ProtectedRoute>
               }
             />

@@ -2,7 +2,7 @@ import axios from 'axios';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiClient } from './client';
 import { config } from '../config';
-import type { DepositRequest, PagedTransactions, Transfer, TransferRequest, UserInfo, Wallet } from './types';
+import type { DepositRequest, PagedTransactions, PagedUsers, Transfer, TransferRequest, UserInfo, Wallet } from './types';
 
 /** A wallet is created on first deposit/credit, so a brand-new account legitimately has none yet. */
 function isNotFound(error: unknown): boolean {
@@ -21,6 +21,19 @@ export function useUserInfo() {
     queryKey: queryKeys.userInfo,
     queryFn: async (): Promise<UserInfo> => {
       const { data } = await apiClient.get<UserInfo>(`${config.oidcAuthority}/userinfo`);
+      return data;
+    },
+  });
+}
+
+/** GET /api/v1/admin/users (ROLE_ADMIN) — called directly on auth-service, like /userinfo. */
+export function useUsers(page = 0, size = 50) {
+  return useQuery({
+    queryKey: ['admin-users', page] as const,
+    queryFn: async (): Promise<PagedUsers> => {
+      const { data } = await apiClient.get<PagedUsers>(`${config.oidcAuthority}/api/v1/admin/users`, {
+        params: { page, size },
+      });
       return data;
     },
   });

@@ -7,9 +7,22 @@ export interface AuthContextValue {
   user: User | null;
   isAuthenticated: boolean;
   isLoading: boolean;
+  isAdmin: boolean;
   accessToken: string | null;
   login: () => Promise<void>;
   logout: () => Promise<void>;
+}
+
+/** Roles live in the access token's `roles` claim (not the id_token); decode them client-side. */
+function rolesFromAccessToken(accessToken: string | undefined): string[] {
+  if (!accessToken) return [];
+  try {
+    const payload = accessToken.split('.')[1];
+    const json = JSON.parse(atob(payload.replace(/-/g, '+').replace(/_/g, '/'))) as { roles?: unknown };
+    return Array.isArray(json.roles) ? (json.roles as string[]) : [];
+  } catch {
+    return [];
+  }
 }
 
 export const AuthContext = createContext<AuthContextValue | undefined>(undefined);
@@ -78,6 +91,7 @@ export function AuthProvider({ children, userManager = defaultUserManager }: Aut
       user,
       isAuthenticated: Boolean(user) && !user?.expired,
       isLoading,
+      isAdmin: rolesFromAccessToken(user?.access_token).includes('ADMIN'),
       accessToken: user?.access_token ?? null,
       login: () => userManager.signinRedirect(),
       logout: async () => {
