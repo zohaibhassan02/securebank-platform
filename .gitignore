@@ -49,3 +49,6 @@ Thumbs.db
 
 # ---- Docker / local infra ----
 *.local.yml
+
+# Local design spec — not published
+ARCHITECTURE.md
